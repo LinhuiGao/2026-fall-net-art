@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="The Other Side of Me — an interactive study of identity.">
+  <title>The Other Side of Me — Identity Study</title>
+  <link rel="stylesheet" href="css/style.css">
+  <script src="js/script.js" defer></script>
+</head>
+<body>
+  <div class="grain" aria-hidden="true"></div>
+
+  <div class="site-frame">
+    <header class="topbar">
+      <a class="wordmark" href="#" aria-label="The Other Side of Me home">
+        O/S <span>IDENTITY STUDY</span>
+      </a>
+      <div class="top-meta">
+        <span class="live-dot" aria-hidden="true"></span>
+        <span id="modeLabel">MODE 01 / PROFILE</span>
+        <span class="meta-divider">•</span>
+        <span>INTERACTIVE STUDY · 2026</span>
+      </div>
+    </header>
+
+    <main id="experience">
+      <section class="profile-screen" aria-labelledby="profileTitle">
+        <div class="profile-copy">
+          <p class="eyebrow"><span class="eyebrow-line"></span> THE PUBLIC VERSION / 001</p>
+          <h1 id="profileTitle">A PERSON,<br><em>MADE OF DATA.</em></h1>
+          <p class="intro-copy">
+            A profile is a neat story. A few numbers, a handful of labels,
+            and a version of you that fits inside a screen.
+          </p>
+          <div class="profile-note">
+            <span class="note-mark">01</span>
+            <p>Everything looks simple when you only measure what is easy to count.</p>
+          </div>
+        </div>
+
+        <div class="profile-card" aria-label="An imaginary digital identity report">
+          <div class="card-topline">
+            <span>IDENTITY REPORT</span>
+            <span>NO. 08—41</span>
+          </div>
+
+          <div class="profile-person">
+            <div class="avatar" aria-hidden="true">
+              <span>?</span>
+              <i></i>
+            </div>
+            <div class="person-info">
+              <span class="micro-label">SUBJECT / 001</span>
+              <h2>THE USER</h2>
+              <span class="verified"><i></i> VERIFIED PROFILE</span>
+            </div>
+          </div>
+
+          <div class="card-rule"></div>
+
+          <div class="metrics">
+            <div class="metric">
+              <div class="metric-heading"><span>PREDICTABLE</span><b>78%</b></div>
+              <div class="meter"><i style="width: 78%"></i></div>
+            </div>
+            <div class="metric">
+              <div class="metric-heading"><span>CLASSIFIABLE</span><b>64%</b></div>
+              <div class="meter"><i style="width: 64%"></i></div>
+            </div>
+            <div class="metric">
+              <div class="metric-heading"><span>UNDERSTOOD</span><b>21%</b></div>
+              <div class="meter"><i style="width: 21%"></i></div>
+            </div>
+          </div>
+
+          <div class="card-rule"></div>
+
+          <div class="tag-area">
+            <span class="micro-label">DETECTED INTERESTS</span>
+            <div class="tags">
+              <span>DATA</span>
+              <span>MUSIC</span>
+              <span>TRAVEL</span>
+              <span>ROUTINE</span>
+            </div>
+          </div>
+
+          <div class="card-bottom">
+            <span>PROFILE STATUS</span>
+            <span class="status-value">● ACTIVE / LIMITED</span>
+          </div>
+        </div>
+
+        <div class="profile-action">
+          <p>There is more to a person than a profile can show.</p>
+          <button class="transform-button" id="revealButton" type="button" aria-pressed="false">
+            <span>REVEAL WHAT THE PROFILE MISSES</span>
+            <span class="button-arrow" aria-hidden="true">↗</span>
+          </button>
+        </div>
+      </section>
+
+      <section class="human-screen" aria-labelledby="humanTitle" aria-hidden="true">
+        <div class="human-topline">
+          <span class="eyebrow"><span class="eyebrow-line"></span> THE UNFINISHED VERSION / 002</span>
+          <span class="human-stamp">NOT FOR<br>CLASSIFICATION</span>
+        </div>
+
+        <div class="human-composition">
+          <span class="orbit-word orbit-one">unfinished</span>
+          <span class="orbit-word orbit-two">changing</span>
+          <span class="orbit-word orbit-three">contradictory</span>
+          <span class="orbit-word orbit-four">becoming</span>
+
+          <div class="human-heading-wrap">
+            <p class="human-pretitle">A HUMAN BEING IS NOT A FIXED RESULT</p>
+            <h1 id="humanTitle">I AM NOT<br><em>A PROFILE.</em></h1>
+            <p class="human-copy">
+              I am the things that do not fit in a chart: the thoughts I change,
+              the memories I keep, the people I become, and the parts of myself
+              I am still discovering.
+            </p>
+          </div>
+
+          <div class="thought thought-one">
+            <span>01 / REALITY</span>
+            Some days I know exactly who I am.
+          </div>
+          <div class="thought thought-two">
+            <span>02 / CONTRADICTION</span>
+            I can be two opposite things at once.
+          </div>
+          <div class="thought thought-three">
+            <span>03 / POSSIBILITY</span>
+            I am still becoming.
+          </div>
+          <div class="asterisk asterisk-one" aria-hidden="true">✳</div>
+          <div class="asterisk asterisk-two" aria-hidden="true">✳</div>
+        </div>
+
+        <div class="human-bottom">
+          <p>THE DATA WAS NEVER THE WHOLE STORY.</p>
+          <button class="return-button" id="returnButton" type="button" aria-pressed="true">
+            <span>RETURN TO THE PROFILE</span>
+            <span aria-hidden="true">↙</span>
+          </button>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <span>O/S — A STUDY OF DIGITAL IDENTITY</span>
+      <span>CLICK TO TRANSFORM · CLICK AGAIN TO RETURN</span>
+    </footer>
+  </div>
+</body>
+</html>
