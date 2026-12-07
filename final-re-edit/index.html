@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Deleting a Memory — Memory Archive</title>
+<style>
+* { box-sizing: border-box; }
+body { margin:0; min-height:100vh; background:#101512; color:#e4eee7; font-family:monospace; transition:background .65s,color .65s; }
+body.exam { background:#25201d; color:#f6e9db; }
+body.friend { background:#172634; color:#e6eff9; }
+body.reframe { background:#343022; color:#fff1ce; }
+body.ending { background:#192724; color:#e3f1e9; }
+main { width:min(740px,92%); margin:0 auto; padding:40px 0 56px; }
+header { display:flex; justify-content:space-between; align-items:center; gap:12px; padding-bottom:14px; border-bottom:1px solid currentColor; font-size:12px; letter-spacing:1px; }
+.status { opacity:.75; text-align:right; }
+.panel { margin-top:26px; border:1px solid #ffffff39; padding:clamp(20px,5vw,38px); background:#ffffff06; animation:appear .5s ease-out; }
+h1 { font-size:clamp(30px,6vw,48px); letter-spacing:-2px; margin:14px 0 22px; line-height:1.12; font-weight:normal; }
+h2 { font-size:24px; line-height:1.3; font-weight:normal; }
+p { font-size:15px; line-height:1.8; }
+.kicker { font-size:12px; letter-spacing:2px; opacity:.8; }
+.art { display:block; width:190px; max-width:100%; height:120px; margin:18px auto 25px; }
+.actions { display:grid; gap:10px; margin-top:24px; }
+button { width:100%; padding:14px 16px; border:1px solid #ffffff65; color:inherit; background:transparent; font:inherit; font-size:14px; text-align:left; cursor:pointer; transition:background .2s, border-color .2s; }
+button:hover,button:focus-visible { background:#ffffff18; border-color:currentColor; outline:2px solid currentColor; outline-offset:2px; }
+button:disabled { cursor:default; opacity:.45; }
+button strong { display:block; margin-bottom:5px; letter-spacing:1px; }
+button span { font-size:12px; opacity:.85; line-height:1.5; }
+.warning { font-size:12px; opacity:.75; margin-top:24px; }
+.memory-text { transition:opacity .9s,filter .9s,transform .9s; }
+.memory-text.erasing { opacity:0; filter:blur(6px); transform:translateY(-10px); }
+.log { display:grid; gap:9px; margin:22px 0; }
+.log div { display:flex; justify-content:space-between; gap:12px; border-bottom:1px solid #ffffff32; padding:10px 0; font-size:13px; }
+@keyframes appear { from {opacity:0;transform:translateY(8px)} to {opacity:1;transform:translateY(0)} }
+@media (prefers-reduced-motion:reduce) { *,*::before,*::after { animation-duration:.01ms!important; transition-duration:.01ms!important; } }
+</style>
+</head>
+<body>
+<main>
+<header><span>MEMORY ARCHIVE // 02</span><span class="status" id="status">ACCESS POINT</span></header>
+<section id="screen" class="panel" aria-live="polite"></section>
+<noscript>This interactive story requires JavaScript to run.</noscript>
+</main>
+<script>
+const screen = document.getElementById('screen');
+const status = document.getElementById('status');
+const portal = `<svg class="art" viewBox="0 0 190 120" role="img" aria-label="Memory archive portal"><g fill="none" stroke="#a5d6a7" stroke-width="1.5"><circle cx="95" cy="60" r="47"/><circle cx="95" cy="60" r="32" stroke-dasharray="3 6"/><circle cx="95" cy="60" r="15"/><path d="M0 60h48m94 0h48M95 0v13m0 94v13"/></g><circle cx="95" cy="60" r="5" fill="#a5d6a7"/></svg>`;
+const examArt = `<svg class="art" viewBox="0 0 190 120" role="img" aria-label="Failed exam paper"><rect x="57" y="5" width="76" height="110" fill="#f3e6d6" stroke="#c2ab93"/><text x="95" y="24" text-anchor="middle" fill="#382b25" font-size="9">MIDTERM</text><path d="M67 36h56M67 47h56M67 58h56M67 69h56" stroke="#99877c"/><text x="104" y="102" fill="#a22b30" font-size="36" transform="rotate(-12 104 102)">F</text></svg>`;
+const friendArt = `<svg class="art" viewBox="0 0 190 120" role="img" aria-label="A lost chat connection"><rect x="5" y="12" rx="12" width="105" height="31" fill="#d8e7f3"/><text x="57" y="31" text-anchor="middle" fill="#1c2c3a" font-size="10">Are you okay?</text><rect x="80" y="74" rx="12" width="105" height="31" fill="#a9bfd5"/><text x="132" y="93" text-anchor="middle" fill="#1c2c3a" font-size="10">I don't know.</text><path d="M82 48l23 22m0-22L82 70" stroke="#e6a2a2" stroke-width="3"/></svg>`;
+const memories = [
+ {title:'Failed Exam',theme:'exam',art:examArt,feeling:'Embarrassment / disappointment',story:['You remember holding the paper in your hand.','You studied for hours, but the result still said <strong>FAILED</strong>.','The hallway felt too bright. Your face felt too hot.','You promised yourself you would never feel like that again.'],responses:{delete:'The red letter disappears. The hallway becomes a blank space. You no longer remember the embarrassment, but you also cannot remember what made you try again.',keep:'The red letter remains. It still hurts, but the memory is part of your story. Keeping it does not mean you have to relive it every day.',reframe:'Look at the paper again. One grade cannot describe everything you know or everything you could become. The memory is still here, but its meaning has changed.'}},
+ {title:'Old Friend',theme:'friend',art:friendArt,feeling:'Regret / loss',story:['Before that night, you talked almost every day.','You: I didn\'t mean it like that.<br>Friend: Then why did you say it?<br>You: Forget it.<br><em>Read. No reply.</em>','One argument became weeks of silence.','The pain is real—but so are the good memories trapped inside it.'],responses:{delete:'The conversation disappears. You can no longer remember the argument, but the laughter that came before it becomes harder to recall.',keep:'The messages remain. The friendship ended, but the time you spent together still belongs to you.',reframe:'Perhaps an ending does not make a friendship meaningless. You can remember what it gave you without wishing everything had stayed the same.'}}
+];
+let choices = {};
+let current = null;
+let busy = false;
+const labels = {delete:'Deleted',keep:'Kept',reframe:'Reframed'};
+function render(html,theme='',state='ACCESS POINT') {
+ document.body.className=theme;
+ status.textContent=state;
+ screen.classList.remove('panel'); void screen.offsetWidth; screen.classList.add('panel');
+ screen.innerHTML=html;
+ const heading=screen.querySelector('h1,h2'); if(heading){heading.tabIndex=-1;heading.focus({preventScroll:true});}
+}
+function button(action,title,detail=''){return `<button type="button" data-action="${action}"><strong>${title}</strong>${detail?`<span>${detail}</span>`:''}</button>`;}
+function archive(){
+ const count=Object.keys(choices).length;
+ render(`${portal}<div class="kicker">ENTRY ROOM / MEMORY STORAGE</div><h1>Deleting a Memory</h1><p>Late one night, a strange website appears on your screen. It does not ask for your name. It asks only one question:</p><p><strong>What would you do with a painful memory?</strong></p><p>Open the files. You can erase a memory, keep it, or look at it from another angle.</p><div class="actions">${memories.map((m,i)=>choices[i]?`<button disabled><strong>FILE 0${i+1} / ${m.title}</strong><span>${labels[choices[i]]}</span></button>`:button('open'+i,`FILE 0${i+1} / ${m.title}`,'Open memory file')).join('')}${count===2?button('end','VIEW YOUR ARCHIVE','Discover the result of your choices'):count===0?button('keepall','KEEP EVERYTHING','Leave both memory files intact'):''}</div><p class="warning">ARCHIVE STATUS: ${count} of 2 files processed. Deleted records cannot be restored during this visit.</p>`,'',`${count}/2 FILES`);
+}
+function openMemory(i){
+ current=i; const m=memories[i];
+ render(`<div class="kicker">MEMORY FILE 0${i+1} / ${m.feeling}</div><h1>${m.title}</h1><div class="memory-text" id="memory">${m.art}${m.story.map(p=>`<p>${p}</p>`).join('')}</div><div class="actions">${button('delete','01 / DELETE','Erase the painful memory.')}${button('keep','02 / KEEP','Accept the memory as it is.')}${button('reframe','03 / REFRAME','Look at the memory from a different perspective.')}${button('archive','RETURN TO ARCHIVE')}</div>`,m.theme,`FILE 0${i+1}`);
+}
+function decide(choice){
+ if(busy||current===null||choices[current])return;
+ const i=current;const m=memories[i]; busy=true;
+ screen.querySelectorAll('button').forEach(b=>b.disabled=true);
+ function next(){choices[i]=choice;busy=false;render(`<div class="kicker">FILE 0${i+1} / ${labels[choice].toUpperCase()}</div><h2>${choice==='delete'?'Record removed':choice==='keep'?'Record retained':'A different perspective'}</h2><p>${m.responses[choice]}</p><div class="actions">${button('archive','RETURN TO ARCHIVE','Continue your story')}</div>`,choice==='reframe'?'reframe':choice==='delete'?'':m.theme,'RECORD UPDATED');}
+ if(choice==='delete'){document.getElementById('memory').classList.add('erasing');setTimeout(next,matchMedia('(prefers-reduced-motion: reduce)').matches?0:950);}else next();
+}
+function ending(){
+ const values=Object.values(choices);
+ if(values.length!==2){archive();return;}
+ let title,story;
+ if(values.every(v=>v==='delete')){title='An Empty Archive';story='The archive is quiet now. The painful moments are gone, but so are some of the lessons and feelings that came with them. Without those memories, what parts of yourself might you have lost?';}
+ else if(values.every(v=>v==='keep')){title='Everything Remains';story='The exam and the old friendship are still in the archive. The embarrassment, laughter and lessons remain. Keeping a memory does not mean you have to like it. It means accepting that it belongs to your story.';}
+ else if(values.every(v=>v==='reframe')){title='A New Perspective';story='Nothing has been erased, yet something has changed. The failed exam is no longer only a failure, and the lost friendship is no longer only a loss. You cannot rewrite the past, but you can change the way you understand it.';}
+ else{title='An Unfinished Archive';story='Some records have changed. Others remain as they were. Your choices do not have to be the same for every memory. Perhaps identity is shaped not only by what we remember, but also by how we choose to live with the past.';}
+ render(`${portal}<div class="kicker">FINAL ARCHIVE REPORT</div><h1>${title}</h1><p>${story}</p><div class="log">${memories.map((m,i)=>`<div><span>${m.title}</span><strong>${labels[choices[i]]}</strong></div>`).join('')}</div><p><strong>Would you make the same choices again?</strong></p><div class="actions">${button('restart','RESTART THE STORY','Enter the archive with a fresh set of choices.')}</div>`,'ending','ARCHIVE COMPLETE');
+}
+screen.addEventListener('click',e=>{const b=e.target.closest('button[data-action]');if(!b||b.disabled||busy)return;const a=b.dataset.action;if(a.startsWith('open'))openMemory(Number(a.slice(4)));else if(['delete','keep','reframe'].includes(a))decide(a);else if(a==='archive')archive();else if(a==='end')ending();else if(a==='keepall'){choices={0:'keep',1:'keep'};ending();}else if(a==='restart'){choices={};current=null;archive();}});
+archive();
+</script>
+</body>
+</html>
