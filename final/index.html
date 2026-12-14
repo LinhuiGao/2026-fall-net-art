@@ -1,0 +1,590 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Deleting a Memory — Memory Archive</title>
+<meta name="description" content="Deleting a Memory by Linhui Gao. Open two memories, choose what to keep, and see what remains.">
+<meta name="theme-color" content="#09110f">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%2309110f'/%3E%3Ccircle cx='16' cy='16' r='12' stroke='%23a3f7c1' fill='none'/%3E%3Ccircle cx='16' cy='16' r='5' fill='%23a3f7c1'/%3E%3C/svg%3E">
+<style>
+:root {
+  color-scheme: dark;
+  --ink: #09110f;
+  --paper: #eff5ed;
+  --mint: #a3f7c1;
+  --muted: #aac0b6;
+  --line: #344d43;
+  --coral: #ff9786;
+  --ice: #96d9ef;
+  --gold: #ffda8c;
+  --tint: var(--mint);
+  --mono: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+  --serif: Georgia, "Times New Roman", serif;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: var(--ink);
+  color: var(--paper);
+  font-family: var(--mono);
+  transition: background .65s, color .65s;
+}
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: -1;
+  background: radial-gradient(ellipse at 74% 31%, #49765b20, transparent 55%),
+              repeating-linear-gradient(0deg, transparent 0 3px, #0001 3px 4px);
+}
+.exam, .delete { --tint: var(--coral); }
+.friend { --tint: var(--ice); }
+.reframe { --tint: var(--gold); }
+.keep { --tint: var(--mint); }
+body.exam, body.delete { background: #191312; }
+body.friend { background: #0a151a; }
+body.reframe { background: #19160d; }
+main { width: min(1090px, 88%); margin: 0 auto; padding: clamp(22px, 4vh, 54px) 0 26px; }
+header, .status, .brand, .file-line, .foot, .log div {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+header, .file-line, .kicker, .foot, .sequence, .tag, .status, .label {
+  font-size: .79rem;
+  line-height: 1.55;
+  letter-spacing: .115em;
+  text-transform: uppercase;
+}
+header { padding-bottom: 17px; border-bottom: 1px solid var(--line); }
+.brand { color: var(--mint); letter-spacing: .16em; }
+.brand svg { height: 28px; width: 42px; }
+.status { color: var(--muted); text-align: right; letter-spacing: .065em; }
+.progress { display: inline-flex; gap: 5px; }
+.progress i { width: 23px; height: 8px; border: 1px solid #85a895; }
+.progress .filled { background: var(--mint); border-color: var(--mint); }
+.panel { animation: appear .42s ease-out; }
+h1, h2, p, figure { margin: 0; }
+h1, h2, .file-name, .question, .passage, .choice strong, .echo {
+  font-family: var(--serif);
+  font-weight: normal;
+  text-wrap: pretty;
+}
+h1, h2 { letter-spacing: -.052em; font-size: clamp(3.25rem, 6.4vw, 5.8rem); line-height: 1; }
+h1:focus, h2:focus { outline: none; }
+em, .kicker, .label { color: var(--tint); }
+p { font-size: 1rem; line-height: 1.6; }
+button, summary {
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+  background: transparent;
+  border: none;
+  padding: 0;
+  transition: color .2s, border-color .2s, background .2s, transform .25s;
+}
+button:focus-visible, summary:focus-visible { outline: 2px solid var(--paper); outline-offset: 5px; }
+button:disabled { cursor: default; }
+.hero {
+  display: grid;
+  grid-template-columns: 49% 51%;
+  align-items: center;
+  padding: clamp(34px, 6.6vh, 84px) 0 clamp(34px, 6.7vh, 80px);
+}
+.hero h1 { font-size: clamp(4.2rem, 8.55vw, 7.55rem); line-height: .89; letter-spacing: -.058em; }
+.hero h1 em { display: block; font-weight: normal; padding-bottom: .065em; }
+.question { font-size: clamp(1.25rem, 1.8vw, 1.58rem); line-height: 1.34; margin-top: 22px; color: #d2e3d9; }
+.portal { position: relative; display: grid; place-items: center; }
+.portal svg, .portal canvas { display: block; width: 100%; }
+.portal svg { overflow: visible; }
+.portal canvas { position: absolute; inset: 0; pointer-events: none; }
+.portal .orbit { animation: turn 90s linear infinite; transform-origin: 250px 150px; }
+.file-line { color: var(--muted); margin-bottom: 15px; }
+.file-line::after { content: ""; flex: 1; height: 1px; background: var(--line); }
+.files { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(16px, 2.4vw, 30px); }
+.file { display: block; position: relative; text-align: left; }
+.file::before {
+  content: "";
+  display: block;
+  height: 12px;
+  width: 28%;
+  background: var(--line);
+  clip-path: polygon(0 0, calc(100% - 12px) 0, 100% 100%, 0 100%);
+}
+.folder {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  background: linear-gradient(113deg, #13231e, #0d1916);
+  min-height: 166px;
+  padding: clamp(21px, 2.1vw, 31px) clamp(22px, 2.5vw, 37px);
+  transition: border-color .25s, background .25s;
+}
+.file .label, .file-name, .file-state { display: block; }
+.file-name { font-size: clamp(2rem, 3.35vw, 3rem); line-height: 1.08; letter-spacing: -.043em; margin: 9px 0 19px; }
+.file-state { font-size: .87rem; color: var(--paper); }
+button.file .file-state, .quiet, summary { text-decoration: underline; text-underline-offset: .32em; text-decoration-thickness: 1px; }
+.file .art { width: 38%; max-width: 172px; transform: rotate(6deg); transition: transform .38s; margin: -13px -1.5% -13px 0; }
+.file.friend .art { transform: rotate(-6deg); }
+.file:is(:hover,:focus-visible)::before { background: var(--tint); }
+button.file:is(:hover,:focus-visible) { transform: translateY(-4px); }
+button.file:is(:hover,:focus-visible) .folder { border-color: var(--tint); background: #192d26; }
+button.file:is(:hover,:focus-visible) .art { transform: rotate(0) scale(1.085); }
+button.file:is(:hover,:focus-visible) .file-state { color: var(--tint); }
+.locked .folder { border-style: dashed; background: #0d1614; }
+.locked .file-state { color: var(--tint); text-transform: uppercase; letter-spacing: .08em; }
+.locked .art { opacity: .58; }
+.locked.delete .art { filter: blur(4px); opacity: .2; }
+.center { text-align: center; padding: 27px 0 4px; }
+.quiet, summary { color: var(--muted); font-size: .93rem; line-height: 1.7; }
+.quiet:hover, summary:hover { color: var(--paper); }
+.foot { margin-top: clamp(27px, 5.5vh, 70px); padding-top: 16px; border-top: 1px solid var(--line); color: #91aa9e; letter-spacing: .055em; }
+.foot .note { text-transform: none; letter-spacing: 0; font-size: .85rem; }
+.stage { padding-top: clamp(40px, 8vh, 92px); }
+.stage h1, .stage h2 { margin: 16px 0 26px; }
+.memory-text { display: grid; grid-template-columns: 58% 42%; align-items: center; transition: opacity .9s, filter .9s, transform .9s; }
+.memory-text.erasing { opacity: 0; filter: blur(7px); transform: translateY(-14px); }
+.memory-text.saving .art { animation: imprint .65s ease-in-out; }
+.memory-text.turning .art { animation: turnPage .78s both; }
+.passage, .passage p { font-size: clamp(1.26rem, 1.85vw, 1.62rem); line-height: 1.43; }
+.passage p+p { margin-top: .55em; }
+.passage strong { color: var(--tint); font-weight: normal; }
+.passage .chat { border-left: 1px solid var(--tint); padding-left: 1em; font-size: .86em; }
+details { margin-top: 17px; }
+summary { display: list-item; width: fit-content; }
+.echo { color: var(--tint); margin-top: .65em; font-style: italic; font-size: 1.2rem; max-width: 42ch; }
+.large-art { display: grid; place-items: center; background: radial-gradient(ellipse at center, #d6dbae0f, transparent 70%); }
+.large-art .art { width: min(84%, 365px); transform: rotate(6deg); }
+.friend .large-art .art { transform: rotate(-6deg); }
+.actions { display: grid; gap: 16px; margin-top: clamp(32px, 6vh, 68px); }
+.choices { grid-template-columns: repeat(3, 1fr); }
+.choice { border-top: 2px solid var(--tint); padding: 18px 20px; text-align: left; background: #ffffff08; }
+.choice strong { display: flex; gap: 11px; align-items: center; color: var(--tint); font-size: 1.78rem; letter-spacing: -.03em; }
+.choice svg { width: 22px; height: 22px; }
+.choice span { display: block; font-size: .89rem; margin-top: 8px; line-height: 1.45; color: #c6d2c9; }
+.choice:is(:hover,:focus-visible):enabled { background: #ffffff13; transform: translateY(-4px); }
+.choice:disabled { opacity: .44; }
+.primary { padding: 16px 28px; background: var(--tint); color: var(--ink); font-size: .95rem; }
+.primary:hover { background: var(--paper); transform: translateY(-2px); }
+.next { display: flex; align-items: center; gap: 20px; margin-top: 32px; flex-wrap: wrap; }
+.result, .ending-grid { display: grid; grid-template-columns: 57% 39%; gap: 4%; align-items: center; }
+.result { min-height: 59vh; }
+.result .passage, .ending-grid .passage { max-width: 39ch; }
+.result .art { width: 84%; }
+.delete .result .art { filter: blur(6px); opacity: .15; }
+.reframe .result .art { transform: rotate(-12deg); }
+.log { display: grid; gap: 9px; margin: 26px 0; }
+.log div { padding: 12px 0; border-bottom: 1px solid var(--line); font-size: .94rem; }
+.log strong { color: var(--tint); font-weight: normal; }
+.ending .question { font-style: italic; color: var(--mint); margin-top: 32px; }
+@keyframes appear { from { opacity: 0; transform: translateY(8px) } to { opacity: 1; transform: translateY(0) } }
+@keyframes imprint { 55% { transform: scale(.83); filter: brightness(1.7) } }
+@keyframes turnPage { to { transform: perspective(620px) rotateY(180deg); filter: sepia(.75) } }
+@keyframes turn { to { transform: rotate(360deg) } }
+@media (min-width: 761px) and (max-height: 785px) {
+  main { padding-top: 22px; }
+  .hero { padding: 25px 0 28px; }
+  .hero h1 { font-size: min(8.1vw, 6.5rem); }
+  .portal { width: 91%; justify-self: end; }
+  .foot { margin-top: 22px; }
+  .stage { padding-top: 32px; }
+  .actions { margin-top: 32px; }
+  .folder { min-height: 146px; padding-block: 19px; }
+}
+@media (max-width: 900px) {
+  main { width: 91%; }
+  .folder { min-height: 145px; padding: 18px; }
+  .file .art { width: 34%; }
+  .choice { padding: 14px; }
+}
+@media (max-width: 760px) {
+  main { width: min(90%, 540px); }
+  header { padding-bottom: 13px; }
+  .brand, .status, .file-line, .kicker, .label, .foot { font-size: .75rem; letter-spacing: .065em; }
+  .brand { gap: 7px; }
+  .brand svg { width: 29px; }
+  .progress i { width: 12px; }
+  .hero { display: flex; flex-direction: column-reverse; text-align: center; padding: 9px 0 26px; }
+  .hero .portal { width: min(83%, 315px); }
+  .hero h1 { font-size: clamp(3.35rem, 13.9vw, 4.8rem); }
+  .question { font-size: 1.23rem; max-width: 27ch; margin: 12px auto 0; }
+  .files, .memory-text, .choices, .result, .ending-grid { grid-template-columns: 1fr; gap: 15px; }
+  .file-line { margin-bottom: 10px; }
+  .file::before { height: 8px; }
+  .folder { min-height: 102px; padding: 14px 21px; }
+  .file-name { font-size: 1.88rem; margin: 4px 0 10px; }
+  .file .art { width: 32%; max-width: 114px; }
+  .center { padding-top: 20px; }
+  .foot { flex-direction: column; align-items: flex-start; gap: 6px; margin-top: 24px; }
+  .stage { padding-top: 22px; }
+  .stage h1, .stage h2 { font-size: 3rem; margin: 12px 0 18px; }
+  .passage, .passage p { font-size: 1.24rem; }
+  .large-art .art { width: 168px; }
+  .large-art, .ending-grid .portal { grid-row: 1; }
+  .ending-grid .portal { max-width: 235px; margin: auto; }
+  .choices { gap: 10px; margin-top: 25px; }
+  .choice { display: grid; grid-template-columns: 44% 1fr; gap: 7px; align-items: center; }
+  .choice strong { font-size: 1.39rem; gap: 8px; }
+  .choice span { font-size: .84rem; margin: 0; }
+  .choice svg { width: 18px; }
+  .next { margin: 24px 0 15px; gap: 14px; }
+  .next .primary { width: 100%; }
+  .next .quiet { margin: 0 auto; }
+}
+@media (max-width: 390px) {
+  .progress { display: none; }
+  .choice { padding: 12px 8px; }
+  .choice strong { font-size: 1.3rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+</style>
+</head>
+<body>
+<main>
+<header><span class="brand">Memory Archive</span><span class="status" id="status">0 / 2 files</span></header>
+<section id="screen" class="panel" aria-live="polite"></section>
+<noscript>This interactive story requires JavaScript to run.</noscript>
+</main>
+<script>
+const storyScreen = document.getElementById('screen');
+const fileStatus = document.getElementById('status');
+// The rings of the original archive portal now form an iris.
+// Repeated curves build the eyelids. Each choice tints one half.
+const emblem = document.querySelector('.brand');
+emblem.insertAdjacentHTML('afterbegin', `<svg viewBox="0 0 190 120" aria-hidden="true">
+  <g fill="none" stroke="currentColor" stroke-width="6">
+    <circle cx="95" cy="60" r="47"/><circle cx="95" cy="60" r="30" stroke-dasharray="6 10"/>
+    <path d="M0 60h48m94 0h48M95 0v13m0 94v13"/>
+  </g><circle cx="95" cy="60" r="13" fill="currentColor"/>
+</svg>`);
+
+const repeat = (count, draw) => Array.from({length: count}, (_, i) => draw(i)).join('');
+const threads = repeat(30, i => {
+  const rise = 31 + i * 2.55;
+  return `<path d="M16 150 C135 ${150-rise} 173 ${150-rise} 250 ${150-rise}
+    S385 ${150-rise} 484 150 C380 ${150+rise} 330 ${150+rise} 250 ${150+rise}
+    S120 ${150+rise} 16 150Z" opacity="${(.07 + i / 92).toFixed(2)}"/>`;
+});
+const iris = repeat(180, i => {
+  const r = 27 + (i * 7 % 13);
+  const length = 65 + (i * 11 % 16);
+  return `<path transform="rotate(${i*2})" d="M${r} 0 Q50 ${i%11-5} ${length} 0"
+    opacity="${(.2 + (i%7)/10).toFixed(1)}"/>`;
+});
+
+function portal() {
+  const tone = i => 'var(--' + ({delete:'coral', keep:'mint', reframe:'gold'}[choices[i]] || 'mint') + ')';
+  return `<figure class="portal">
+    <svg viewBox="0 0 500 300" role="img" aria-label="An eye made of the archive rings. Its colors change with your choices.">
+      <defs>
+        <linearGradient id="sides">
+          <stop stop-color="${tone(0)}"/><stop offset="1" stop-color="${tone(1)}"/>
+        </linearGradient>
+        <radialGradient id="glow">
+          <stop stop-color="#a0ffbb" stop-opacity=".25"/>
+          <stop offset="1" stop-color="#92f8c7" stop-opacity="0"/>
+        </radialGradient>
+        <clipPath id="lid"><path d="M16 150 Q250 -64 484 150 Q250 364 16 150Z"/></clipPath>
+      </defs>
+      <ellipse cx="250" cy="150" rx="250" ry="144" fill="url(#glow)"/>
+      <g fill="none" stroke="url(#sides)">
+        <circle cx="250" cy="150" r="135" stroke-dasharray="1 6" stroke-width="2" opacity=".6" class="orbit"/>
+        <circle cx="250" cy="150" r="119" opacity=".3"/>
+        <g stroke-width=".85">${threads}</g>
+        <path d="M16 150 Q250 -64 484 150 Q250 364 16 150Z" stroke-width="1.7"/>
+        <path d="M53 150 Q250 -40 447 150 Q250 340 53 150Z" stroke-width=".75"/>
+      </g>
+      <g clip-path="url(#lid)">
+        <g transform="translate(250 150)">
+          <g id="iris" fill="none" stroke="url(#sides)">
+            <circle r="87" fill="#10251d"/><circle r="83" stroke-width="3"/>
+            <circle r="77" stroke-dasharray="1 4" stroke-width="6"/>
+            <g stroke="currentColor" color="${tone(0)}" stroke-width="1.15">${iris}</g>
+            <circle r="44" stroke-dasharray="1 3" stroke-width="2"/>
+            <circle r="29" stroke-width="3" fill="#050d09"/>
+            <circle r="8" fill="${tone(1)}"/><circle cx="-15" cy="-18" r="4" fill="#e2ffef" stroke="none"/>
+          </g>
+        </g>
+      </g>
+      <g stroke="url(#sides)" fill="none" stroke-width="1.15">
+        <path d="M0 150h138m224 0h138M250 0v49m0 202v49"/>
+        <path d="M20 48v-16h16m428 0h16v16M20 252v16h16m428 0h16v-16" opacity=".6"/>
+      </g>
+      <g fill="var(--mint)"><circle cx="16" cy="150" r="3"/><circle cx="484" cy="150" r="3"/></g>
+    </svg>
+  </figure>`;
+}
+
+const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+function lookAt(event) {
+  const pupil = document.getElementById('iris');
+  if (!pupil || reduced.matches) return;
+  const box = pupil.ownerSVGElement.getBoundingClientRect();
+  const dx = event.clientX - box.left - box.width / 2;
+  const dy = event.clientY - box.top - box.height / 2;
+  const d = Math.max(160, Math.hypot(dx, dy));
+  pupil.setAttribute('transform', `translate(${22 * dx/d} ${11 * dy/d})`);
+}
+document.addEventListener('pointermove', lookAt);
+document.addEventListener('pointerdown', lookAt);
+
+// The two drawings recur on the folders, inside each memory and after each decision.
+const examArt = `<svg class="art" viewBox="0 0 180 144" aria-hidden="true">
+  <g fill="#15251f" stroke="#749681" stroke-width="1.1">
+    <rect x="42" y="14" width="95" height="118" transform="rotate(-15 90 73)"/>
+    <rect x="41" y="12" width="96" height="120" transform="rotate(-8 90 73)"/>
+  </g>
+  <path d="M42 8h80l17 17v106H42Z" fill="#dae6d6" stroke="#fbfff4"/>
+  <path d="M122 8v17h17" fill="#9daea6" stroke="#637d6e"/>
+  <text x="53" y="29" font-family="monospace" font-size="11" fill="#24392d" letter-spacing=".7">MIDTERM</text>
+  <path d="M53 37h75m-75 11h52M53 56h65M53 64h47M53 78h39M53 86h26M53 94h35M53 102h23M53 118h54"
+        stroke="#6b8073" stroke-width="1.5"/>
+  <path d="M43 71h95" stroke="#97ac9f" stroke-width="1"/>
+  <g transform="rotate(-13 111 94)" stroke="#bb3825" stroke-linecap="round" fill="none">
+    <path d="M104 106l3-27 17 1M106 92l13-1" stroke-width="3.7"/>
+    <path d="M121 72c-16-9-35 4-34 21 0 20 20 28 36 20 15-8 15-34 1-39-10-5-24-4-31 4" stroke-width="2.2"/>
+  </g>
+</svg>`;
+const friendArt = `<svg class="art" viewBox="0 0 180 144" aria-hidden="true">
+  <path d="M21 22H108Q121 22 121 35V60Q121 73 108 73H52L29 89L32 73H21Q8 73 8 60V35Q8 22 21 22Z"
+        fill="#b8dfea" stroke="#dcf8ff" stroke-width="1.5"/>
+  <g fill="#335b66"><circle cx="47" cy="48" r="4"/><circle cx="64" cy="48" r="4"/><circle cx="81" cy="48" r="4"/></g>
+  <path d="M79 69H157Q170 69 170 82V103Q170 116 157 116H149L153 131L130 116H79Q67 116 67 103V82Q67 69 79 69Z"
+        fill="#172a29" stroke="#99d5e6" stroke-width="2"/>
+  <path d="M83 87h69m-69 11h41" stroke="#99d5e6" stroke-width="2" stroke-dasharray="4 3"/>
+  <path d="M137 102l5 5 11-12M145 104l3 3 10-11" stroke="#99d5e6" stroke-width="1.5" fill="none"/>
+  <path d="M100 8l-13 20 8 7-11 22 11 6-4 15" stroke="#0d1c18" stroke-width="2.6" fill="none"/>
+</svg>`;
+
+const memories = [
+  {
+    title: 'Failed Exam', theme: 'exam', art: examArt,
+    feeling: 'Embarrassment / disappointment',
+    story: [
+      'You remember holding the paper in your hand.',
+      'You studied for hours, but the result still said <strong>FAILED</strong>.',
+      'The hallway felt too bright. Your face felt too hot.',
+      'You promised yourself you would never feel like that again.'
+    ],
+    hint: 'Unfold the paper',
+    detail: 'You folded it twice. Your phone lit up. “Are you okay?”',
+    responses: {
+      delete: 'The red letter disappears. The hallway becomes a blank space. You no longer remember the embarrassment, but you also can’t remember what made you try again.',
+      keep: 'The red letter remains. It still hurts. You fold the paper along the same two creases and slip it back into your pocket.',
+      reframe: 'Look at the paper again. Under the red letter, you can finally see the first place you went wrong. It’s one line of work on a whole page.'
+    }
+  },
+  {
+    title: 'Old Friend', theme: 'friend', art: friendArt,
+    feeling: 'Regret / loss',
+    story: [
+      'Before that night, you talked almost every day.',
+      'You: I didn’t mean it like that.<br>Friend: Then why did you say it?<br>You: Forget it.<br><em>Read. No reply.</em>',
+      'One argument became weeks of silence.'
+    ],
+    hint: 'Read an earlier message',
+    detail: 'The day of the exam. “Are you okay?” You wrote back, “I don’t know.”',
+    responses: {
+      delete: 'The conversation disappears. You can no longer remember the argument, but the laughter that came before it becomes harder to recall.',
+      keep: 'The messages remain. The friendship ended, but the time you spent together is still here. You can scroll back as far as you like.',
+      reframe: 'For once, you scroll past the argument. You find a hundred ordinary mornings when one of you wanted to know how the other was doing.'
+    }
+  }
+];
+
+// Each row belongs to the exam and each column belongs to the friendship.
+// The same message means something different depending on which half remains.
+const endings = {
+  delete: {
+    delete: ['An Empty Archive', 'The archive is quiet now. The grade is gone. So is the argument. When a phone vibrates down the hall, your hand still reaches for your pocket. Who were you waiting to hear from?'],
+    keep: ['The Missing Answer', 'You still have every word of the conversation. “Are you okay?” is followed by your own “I don’t know.” For the first time, you really don’t. You can’t remember what happened that morning.'],
+    reframe: ['Someone Noticed', 'You can’t recall what went wrong that morning. What comes back is the relief of seeing a familiar name light up your phone. Someone noticed before you had to ask.']
+  },
+  keep: {
+    delete: ['Two Creases', 'You take the exam out of your pocket and smooth the paper flat. The red letter brings back the heat in your face. You remember reaching for your phone, but you can’t remember who you told.'],
+    keep: ['Everything Remains', 'You pull up a photo of the exam. Below it are months of jokes, then the argument. Your last two words are still “Forget it.” You leave them there.'],
+    reframe: ['The First Message', 'The red letter still stings. But now, when you tell the story of that day, you start with the friend who texted “Are you okay?” before you made it out of the hallway.']
+  },
+  reframe: {
+    delete: ['In the Margin', 'You pick up a pencil and work through the missed question again. This time you get it right. You take a picture to send to someone and stop at the empty address line.'],
+    keep: ['One Question Left', 'You can point to the exact line where you went wrong on the exam. You scroll to “Then why did you say it?” and read the sentence again. You still haven’t found an answer.'],
+    reframe: ['A New Perspective', 'You turn the exam over. On the blank side you try a different answer to “Are you okay?” This time you write, “No. Can you sit with me for a while?”']
+  }
+};
+let choices = {};
+let current = null;
+let busy = false;
+const labels = {delete: 'Deleted', keep: 'Kept', reframe: 'Reframed'};
+const symbols = {
+  delete: '<circle cx="12" cy="12" r="9"/><path d="M7 12h10"/>',
+  keep: '<path d="M6 3h12v18l-6-4-6 4Z"/>',
+  reframe: '<path d="M3 10V3h7m4 0h7v7m0 4v7h-7m-4 0H3v-7"/><circle cx="12" cy="12" r="4"/>'
+};
+
+function render(html, theme = '') {
+  document.body.className = theme;
+  const count = Object.keys(choices).length;
+  fileStatus.innerHTML = `<span class="progress" aria-hidden="true">${memories.map((_,i) =>
+    `<i class="${i<count ? 'filled' : ''}"></i>`).join('')}</span>${count} / 2 files`;
+  storyScreen.classList.remove('panel');
+  void storyScreen.offsetWidth;
+  storyScreen.classList.add('panel');
+  storyScreen.innerHTML = html;
+  window.scrollTo(0, 0);
+  const heading = storyScreen.querySelector('h1,h2');
+  if (heading) {
+    heading.tabIndex = -1;
+    heading.focus({preventScroll: true});
+  }
+}
+
+function button(action, title, detail = '') {
+  const symbol = symbols[action];
+  const icon = symbol ? `<svg aria-hidden="true" viewBox="0 0 24 24" fill="none"
+      stroke="currentColor" stroke-width="1.6">${symbol}</svg>` : '';
+  const style = symbol ? 'choice ' + action : ['end','restart','next'].includes(action) ? 'primary' : 'quiet';
+  return `<button type="button" class="${style}" data-action="${action}">${detail
+    ? `<strong>${icon}${title}</strong><span>${detail}</span>` : title}</button>`;
+}
+
+function file(m, i) {
+  const choice = choices[i];
+  const inside = `<span class="folder"><span>
+    <span class="label">File 0${i+1}</span>
+    <span class="file-name">${m.title}</span>
+    <span class="file-state">${choice ? labels[choice] : 'Open file'}</span>
+  </span>${m.art}</span>`;
+  return choice ? `<div class="file locked ${choice}">${inside}</div>` :
+    `<button type="button" class="file ${m.theme}" data-action="open${i}">${inside}</button>`;
+}
+
+function archive() {
+  current = null;
+  const count = Object.keys(choices).length;
+  const instructions = ['Open a memory', 'Open the remaining memory', 'Both files processed'];
+  render(`<div class="hero">
+    <div><h1>Deleting a <em>Memory</em></h1>
+      <p class="question">What would you do with a painful memory?</p>
+    </div>${portal()}
+  </div>
+  <div class="file-line">${instructions[count]}</div>
+  <div class="files">${memories.map(file).join('')}</div>
+  ${count === 1 ? '' : `<div class="center">${count === 2 ?
+    button('end','View your ending') : button('keepall','Keep both memories')}</div>`}
+  <footer class="foot">
+    <span class="note">Your choices last until you restart or reload.</span>
+    <span>Linhui Gao</span>
+  </footer>`);
+}
+
+// A deleted file leaves a gap in the other file's account of the same day.
+function connection(i) {
+  const other = choices[1-i];
+  if (other === 'delete') {
+    return i === 0 ? 'You folded it twice. Your phone lit up. [Message erased.]'
+                   : '[Date and occasion erased.] “Are you okay?” You wrote back, “I don’t know.”';
+  }
+  if (other === 'reframe') {
+    return i === 0 ? 'The phone lit up. You remember the kindness in “Are you okay?”'
+                   : 'The day you tried the question again. “Are you okay?” You wrote back, “I don’t know.”';
+  }
+  return memories[i].detail;
+}
+
+function openMemory(i) {
+  if (!memories[i] || choices[i]) return;
+  current = i;
+  const m = memories[i];
+  render(`<div class="stage">
+    <div class="memory-text" id="memory">
+      <div>
+        <div class="kicker">File 0${i+1} &nbsp; / &nbsp; ${m.feeling}</div>
+        <h1>${m.title}</h1>
+        <div class="passage">${m.story.map(line =>
+          `<p${line.includes('<br>') ? ' class="chat"' : ''}>${line}</p>`).join('')}</div>
+        <details><summary>${m.hint}</summary><p class="echo">${connection(i)}</p></details>
+      </div>
+      <div class="large-art">${m.art}</div>
+    </div>
+    <div class="actions choices">
+      ${button('delete','Delete','Erase this memory.')}
+      ${button('keep','Keep','Leave it as it is.')}
+      ${button('reframe','Reframe','See it differently.')}
+    </div>
+    <div class="center">${button('archive','Return to archive')}</div>
+  </div>`, m.theme);
+}
+
+function decide(choice) {
+  if (busy || current === null || choices[current]) return;
+  const i = current;
+  const m = memories[i];
+  busy = true;
+  storyScreen.querySelectorAll('button').forEach(b => b.disabled = true);
+  const effects = {delete:'erasing', keep:'saving', reframe:'turning'};
+  document.getElementById('memory').classList.add(effects[choice]);
+
+  function next() {
+    choices[i] = choice;
+    busy = false;
+    const complete = Object.keys(choices).length === 2;
+    const title = {delete:'Record removed', keep:'Record retained', reframe:'A different perspective'};
+    render(`<div class="stage result">
+      <div><div class="kicker">File 0${i+1} &nbsp; / &nbsp; ${m.title} &nbsp; / &nbsp; ${labels[choice]}</div>
+        <h1>${title[choice]}</h1>
+        <p class="passage">${m.responses[choice]}</p>
+        <div class="next">
+          ${complete ? button('end','View your ending') : button('next','Open ' + memories[1-i].title)}
+          ${button('archive','Return to archive')}
+        </div>
+      </div>
+      <div class="large-art">${m.art}</div>
+    </div>`, choice);
+  }
+  if (reduced.matches) next();
+  else setTimeout(next, {delete:930, keep:660, reframe:800}[choice]);
+}
+
+function ending() {
+  if (Object.keys(choices).length !== 2) { archive(); return; }
+  const [title, story] = endings[choices[0]][choices[1]];
+  render(`<div class="stage ending-grid">
+    <div>
+      <div class="kicker">Final archive report</div>
+      <h1>${title}</h1>
+      <p class="passage">${story}</p>
+      <div class="log">${memories.map((m,i) =>
+        `<div><span>${m.title}</span><strong class="${choices[i]}">${labels[choices[i]]}</strong></div>`
+      ).join('')}</div>
+      <p class="question">Would you make the same choices again?</p>
+      <div class="next">${button('restart','Restart the story')}</div>
+    </div>
+    ${portal()}
+  </div>`, 'ending');
+}
+
+storyScreen.addEventListener('click', e => {
+  const b = e.target.closest('button[data-action]');
+  if (!b || b.disabled || busy) return;
+  const a = b.dataset.action;
+  if (a.startsWith('open')) openMemory(Number(a.slice(4)));
+  else if (['delete','keep','reframe'].includes(a)) decide(a);
+  else if (a === 'archive') archive();
+  else if (a === 'next') openMemory(1 - current);
+  else if (a === 'end') ending();
+  else if (a === 'keepall') { choices = {0:'keep',1:'keep'}; ending(); }
+  else if (a === 'restart') { choices = {}; current = null; archive(); }
+});
+archive();
+</script>
+</body>
+</html>
